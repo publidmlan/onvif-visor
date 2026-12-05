@@ -1,0 +1,13 @@
+[application]
+name = "onvif-viewer"
+default_platform = "desktop"
+out_dir = "dist"
+
+[android]
+package = "com.onvifviewer.app"
+version_name = "0.1.0"
+version_code = 1
+
+[android.permissions]
+INTERNET = true
+ACCESS_NETWORK_STATE = true

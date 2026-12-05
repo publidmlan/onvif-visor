@@ -1,0 +1,10 @@
+/target/
+**/*.log
+.env
+cameras.json
+.DS_Store
+
+# Los binarios se publican como assets de la release de GitHub, no en el repo.
+/entregables/*.exe
+/entregables/*.dll
+/entregables/*.zip

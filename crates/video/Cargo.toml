@@ -1,0 +1,16 @@
+[package]
+name = "onvif-viewer-video"
+description = "Puente local HTTP -> MJPEG para mostrar snapshots ONVIF en un WebView"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+bytes.workspace = true
+futures.workspace = true
+onvif-viewer-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

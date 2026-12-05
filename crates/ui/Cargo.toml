@@ -1,0 +1,20 @@
+[package]
+name = "onvif-viewer"
+description = "Visor de cámaras IP ONVIF para Windows, Linux y Android"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = ["desktop"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
+
+[dependencies]
+dioxus = "0.7.10"
+futures.workspace = true
+onvif-viewer-core.workspace = true
+onvif-viewer-video.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
