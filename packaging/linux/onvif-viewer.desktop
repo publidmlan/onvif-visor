@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ONVIF Viewer
+GenericName=Visor de cámaras IP
+Comment=Visor de cámaras IP ONVIF con PTZ, audio en tiempo real y pantalla completa
+Exec=onvif-viewer
+Icon=camera-web
+Terminal=false
+Categories=AudioVideo;Video;Network;
+Keywords=onvif;camera;rtsp;ptz;ip camera;
+StartupNotify=true
+StartupWMClass=onvif-viewer

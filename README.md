@@ -17,6 +17,19 @@ Funciones actuales:
 
 > Estudio técnico completo del dispositivo de referencia (Meari Speed B18T): [`docs/ESTUDIO-CAMARA.md`](docs/ESTUDIO-CAMARA.md).
 
+## Descargas
+
+Los binarios se publican como *assets* de GitHub, no dentro del repositorio:
+
+| Sistema | Archivo | Notas |
+| --- | --- | --- |
+| Windows x86_64 | `onvif-viewer-windows-x86_64-release.exe` | Necesita `WebView2Loader.dll` en la misma carpeta |
+| Linux x86_64 (Debian/Ubuntu) | `onvif-viewer_0.1.0_amd64.deb` | `sudo apt install ./onvif-viewer_0.1.0_amd64.deb` |
+| Linux x86_64 (genérico) | `onvif-viewer-linux-x86_64.tar.gz` | Incluye `LEEME-linux.md` y lanzador `.desktop` |
+
+Descarga e instrucciones: <https://github.com/publidmlan/onvif-visor/releases/latest>.
+La versión Linux requiere **glibc 2.36+**, **WebKitGTK 4.1**, **GTK 3** y **`ffmpeg`**.
+
 ## Estructura del workspace
 
 ```text
@@ -28,7 +41,7 @@ onvif-viewer/
 │   ├── video/              # servidor Axum local: RTSP→MJPEG, estadísticas y audio
 │   └── ui/                 # aplicación Dioxus (features `desktop` / `mobile`)
 ├── docs/                   # estudio de la cámara y notas técnicas
-├── entregables/            # ejecutables Windows y WebView2Loader.dll
+├── entregables/            # artefactos locales de release (los binarios van a GitHub)
 └── scripts/                # empaquetado y utilidades
 ```
 
@@ -62,8 +75,19 @@ En Linux, antes de compilar puede hacer falta instalar las dependencias del WebV
 
 ```sh
 sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev \
-    libssl-dev libayatana-appindicator3-dev librsvg2-dev
+    libssl-dev libayatana-appindicator3-dev librsvg2-dev ffmpeg
 ```
+
+Para generar los paquetes Linux (con el binario ya compilado):
+
+```sh
+cargo build -p onvif-viewer --release
+bash scripts/package-linux.sh target/release/onvif-viewer 0.1.0 entregables
+```
+
+Genera `onvif-viewer-linux-x86_64.tar.gz`, `onvif-viewer_0.1.0_amd64.deb` y
+`SHA256SUMS-linux.txt`. El binario resultante requiere glibc 2.36 o superior (Debian 12+,
+Ubuntu 22.04+) y WebKitGTK 4.1; `ffmpeg` debe estar en el `PATH` o en `ONVIF_FFMPEG`.
 
 ### Uso básico
 
@@ -324,3 +348,20 @@ powershell -ExecutionPolicy Bypass -File .\scripts\prepare-windows-bundle.ps1
 ```
 
 El bundle resultante queda en `entregables/` (ver `entregables/LEEME.md`).
+
+### Linux: la ventana no abre
+
+- Comprueba que hay sesión gráfica: `echo $DISPLAY` (X11) o `echo $WAYLAND_DISPLAY` (Wayland).
+  En un servidor sin escritorio se puede usar `xvfb-run ./onvif-viewer`, aunque no habrá vídeo
+  visible.
+- Verifica las dependencias: `ldd ./onvif-viewer | grep 'not found'` no debe devolver nada.
+  Si falta WebKitGTK 4.1, instala `libwebkit2gtk-4.1-0` (Debian/Ubuntu).
+- Si el binario se descargó como asset, dale permisos de ejecución: `chmod +x onvif-viewer`.
+
+### Linux: se conecta pero la imagen queda en blanco
+
+- Confirma que `ffmpeg -version` funciona. Sin `ffmpeg` solo queda el respaldo de snapshot, que
+  muchas cámaras no sirven por HTTP.
+- Revisa el puerto local: `curl http://127.0.0.1:8787/status/<id>` y
+  `curl http://127.0.0.1:8787/stats/<id>`.
+- El registro está en `~/.onvif-viewer/video.log`.

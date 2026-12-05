@@ -8,3 +8,6 @@ cameras.json
 /entregables/*.exe
 /entregables/*.dll
 /entregables/*.zip
+/entregables/*.tar.gz
+/entregables/*.deb
+/entregables/SHA256SUMS*.txt
