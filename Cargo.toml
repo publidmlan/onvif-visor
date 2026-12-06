@@ -3,10 +3,18 @@ resolver = "2"
 members = ["crates/core", "crates/video", "crates/ui"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
+
+# Release pequeño y rápido: la variante 02 medida y probada en Windows/Linux.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
 
 [workspace.dependencies]
 axum = "0.8"

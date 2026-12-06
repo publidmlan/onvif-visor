@@ -1,4 +1,4 @@
-# ONVIF Viewer
+# Onvif Visor
 
 Visor de cámaras IP **ONVIF** escrito en Rust con [Dioxus](https://dioxuslabs.com/).
 Un único código base para **Windows, Linux y Android**.
@@ -14,6 +14,8 @@ Funciones actuales:
 7. **Audio en tiempo real** sin reproductor visible (G.711 → PCM 48 kHz con Web Audio) y
    **pantalla completa** con controles superpuestos.
 8. **Lista de cámaras editable**; la contraseña no se guarda salvo que se marque «Recordar».
+9. **Identidad propia**: nombre **Onvif Visor**, icono de cámara de seguridad y **borde verde**
+   en la cámara activa mientras está mostrando vídeo.
 
 > Estudio técnico completo del dispositivo de referencia (Meari Speed B18T): [`docs/ESTUDIO-CAMARA.md`](docs/ESTUDIO-CAMARA.md).
 
@@ -23,9 +25,9 @@ Los binarios se publican como *assets* de GitHub, no dentro del repositorio:
 
 | Sistema | Archivo | Notas |
 | --- | --- | --- |
-| Windows x86_64 | `onvif-viewer-windows-x86_64-release.exe` | Necesita `WebView2Loader.dll` en la misma carpeta |
-| Linux x86_64 (Debian/Ubuntu) | `onvif-viewer_0.1.0_amd64.deb` | `sudo apt install ./onvif-viewer_0.1.0_amd64.deb` |
-| Linux x86_64 (genérico) | `onvif-viewer-linux-x86_64.tar.gz` | Incluye `LEEME-linux.md` y lanzador `.desktop` |
+| Windows x86_64 | `onvif-visor-windows-x86_64.exe` | Necesita `WebView2Loader.dll` en la misma carpeta |
+| Linux x86_64 (Debian/Ubuntu) | `onvif-visor_0.1.1_amd64.deb` | `sudo apt install ./onvif-visor_0.1.1_amd64.deb` |
+| Linux x86_64 (genérico) | `onvif-visor-linux-x86_64.tar.gz` | Incluye `LEEME-linux.md`, lanzador `.desktop` e iconos |
 
 Descarga e instrucciones: <https://github.com/publidmlan/onvif-visor/releases/latest>.
 La versión Linux requiere **glibc 2.36+**, **WebKitGTK 4.1**, **GTK 3** y **`ffmpeg`**.
@@ -82,10 +84,10 @@ Para generar los paquetes Linux (con el binario ya compilado):
 
 ```sh
 cargo build -p onvif-viewer --release
-bash scripts/package-linux.sh target/release/onvif-viewer 0.1.0 entregables
+bash scripts/package-linux.sh target/release/onvif-viewer 0.1.1 entregables
 ```
 
-Genera `onvif-viewer-linux-x86_64.tar.gz`, `onvif-viewer_0.1.0_amd64.deb` y
+Genera `onvif-visor-linux-x86_64.tar.gz`, `onvif-visor_0.1.1_amd64.deb` y
 `SHA256SUMS-linux.txt`. El binario resultante requiere glibc 2.36 o superior (Debian 12+,
 Ubuntu 22.04+) y WebKitGTK 4.1; `ffmpeg` debe estar en el `PATH` o en `ONVIF_FFMPEG`.
 
@@ -118,7 +120,10 @@ Ubuntu 22.04+) y WebKitGTK 4.1; `ffmpeg` debe estar en el `PATH` o en `ONVIF_FFM
    controles superpuestos; **⤡ Salir** vuelve a la ventana normal. También puede hacer
    **doble clic sobre la imagen** para entrar o salir de pantalla completa.
 
-La ventana de escritorio y el encabezado de la aplicación se llaman **ONVIF Viewer por dmlan**.
+La ventana de escritorio y el encabezado de la aplicación se llaman **Onvif Visor por dmlan**.
+El icono (cámara de seguridad tipo domo) se genera con `python scripts/generate-icon.py` y se
+incrusta tanto en la ventana como en el `.exe` de Windows. En la lista de cámaras, la cámara
+activa que está entregando fotogramas se resalta con un **borde verde**.
 La ventana no muestra la barra de menú nativa (File/Edit/Window): la app usa su propia cabecera.
 Los nombres de cámara anunciados por WS-Discovery llegan percent-encoded (`Speed%20B18T`); la
 app los decodifica y muestra `Speed B18T`, incluidos los ya guardados en `cameras.json`.

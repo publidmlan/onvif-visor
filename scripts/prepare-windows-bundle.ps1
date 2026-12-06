@@ -17,8 +17,6 @@ if (-not $SkipBuild) {
     } else {
         Write-Warning "No existe $FakeLibDir; compilando sin RUSTFLAGS (necesitarás un MinGW completo con libgcc)."
     }
-    cargo build -p onvif-viewer
-    if ($LASTEXITCODE -ne 0) { throw "Falló el build debug" }
     cargo build -p onvif-viewer --release
     if ($LASTEXITCODE -ne 0) { throw "Falló el build release" }
 }
@@ -26,8 +24,7 @@ if (-not $SkipBuild) {
 $dest = Join-Path $root "entregables"
 New-Item -ItemType Directory -Force $dest | Out-Null
 
-Copy-Item (Join-Path $root "target\debug\onvif-viewer.exe") (Join-Path $dest "onvif-viewer-windows-x86_64-debug.exe") -Force
-Copy-Item (Join-Path $root "target\release\onvif-viewer.exe") (Join-Path $dest "onvif-viewer-windows-x86_64-release.exe") -Force
+Copy-Item (Join-Path $root "target\release\onvif-viewer.exe") (Join-Path $dest "onvif-visor-windows-x86_64.exe") -Force
 
 # webview2-com-sys descarga el SDK y deja el loader en out/x64. Tomamos el de release.
 $loader = Get-ChildItem -Path (Join-Path $root "target\release\build\webview2-com-sys") `
@@ -40,7 +37,6 @@ if (-not $loader) {
 }
 
 Copy-Item $loader.FullName (Join-Path $dest "WebView2Loader.dll") -Force
-Copy-Item $loader.FullName (Join-Path $root "target\debug\WebView2Loader.dll") -Force
 Copy-Item $loader.FullName (Join-Path $root "target\release\WebView2Loader.dll") -Force
 
 Write-Host "Bundle generado en $dest"

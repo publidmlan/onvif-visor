@@ -5,8 +5,8 @@ out_dir = "dist"
 
 [android]
 package = "com.onvifviewer.app"
-version_name = "0.1.0"
-version_code = 1
+version_name = "0.1.1"
+version_code = 2
 
 [android.permissions]
 INTERNET = true

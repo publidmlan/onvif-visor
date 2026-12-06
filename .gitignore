@@ -11,3 +11,4 @@ cameras.json
 /entregables/*.tar.gz
 /entregables/*.deb
 /entregables/SHA256SUMS*.txt
+/entregables/pruebas-tamano/

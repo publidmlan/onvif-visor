@@ -296,7 +296,7 @@ Subir más el `fps` del filtro no crea fotogramas que la cámara no envía.
 - **Doble clic sobre la imagen** entra en pantalla completa y, si ya se estaba en ella, sale.
 - El menú nativo de la ventana (File/Edit/Window) se elimina con `Config::with_menu(None)`;
   la app tiene su propia cabecera y sus propios controles.
-- El título de la ventana y la cabecera son `ONVIF Viewer por dmlan`.
+- El título de la ventana y la cabecera son `Onvif Visor por dmlan`.
 
 ## 12. Limitaciones reales del conjunto
 

@@ -1,4 +1,4 @@
-# ONVIF Viewer — Linux x86_64
+# Onvif Visor — Linux x86_64
 
 Compilación nativa para **Linux x86_64** del visor ONVIF. Mismo código que la versión de
 Windows: vídeo RTSP, PTZ, audio en tiempo real y pantalla completa.
@@ -10,8 +10,9 @@ Compilado con Rust 1.100.1 sobre **Debian 12 (bookworm)**, enlazado contra **gli
 
 | Archivo | Uso |
 | --- | --- |
-| `onvif-viewer` | Ejecutable (ELF x86_64) |
-| `onvif-viewer.desktop` | Lanzador para el menú de aplicaciones |
+| `onvif-visor` | Ejecutable (ELF x86_64) |
+| `onvif-visor.desktop` | Lanzador para el menú de aplicaciones |
+| `icons/onvif-visor-{64,128,256}.png` | Iconos de la aplicación |
 | `LEEME-linux.md` | Este archivo |
 
 ## Instalación
@@ -19,26 +20,28 @@ Compilado con Rust 1.100.1 sobre **Debian 12 (bookworm)**, enlazado contra **gli
 ### Opción A: paquete `.deb` (recomendado en Debian/Ubuntu)
 
 ```sh
-sudo apt install ./onvif-viewer_0.1.0_amd64.deb
-onvif-viewer
+sudo apt install ./onvif-visor_0.1.1_amd64.deb
+onvif-visor
 ```
 
-El `.deb` instala el binario en `/usr/bin/onvif-viewer` y el lanzador en
-`/usr/share/applications/onvif-viewer.desktop`.
+El `.deb` instala el binario en `/usr/bin/onvif-visor`, el lanzador en
+`/usr/share/applications/onvif-visor.desktop` y los iconos en
+`/usr/share/icons/hicolor/{64,128,256}x{...}/apps/onvif-visor.png`.
 
 ### Opción B: archivo `.tar.gz`
 
 ```sh
-tar -xzf onvif-viewer-linux-x86_64.tar.gz
-chmod +x onvif-viewer
-./onvif-viewer
+tar -xzf onvif-visor-linux-x86_64.tar.gz
+chmod +x onvif-visor
+./onvif-visor
 ```
 
 Para instalarlo a mano:
 
 ```sh
-sudo install -Dm755 onvif-viewer /usr/local/bin/onvif-viewer
-sudo install -Dm644 onvif-viewer.desktop /usr/local/share/applications/onvif-viewer.desktop
+sudo install -Dm755 onvif-visor /usr/local/bin/onvif-visor
+sudo install -Dm644 onvif-visor.desktop /usr/local/share/applications/onvif-visor.desktop
+sudo install -Dm644 icons/onvif-visor-256.png /usr/local/share/icons/hicolor/256x256/apps/onvif-visor.png
 ```
 
 ## Requisitos
@@ -72,11 +75,12 @@ sudo pacman -S webkit2gtk-4.1 gtk3 xdotool ffmpeg
 
 ## Uso
 
-1. Arranca `onvif-viewer` desde el menú o la terminal.
+1. Arranca **Onvif Visor** desde el menú o con `onvif-visor` en la terminal.
 2. Pulsa **Buscar en la red** (WS-Discovery) o **Añadir manualmente** con la URL del
    servicio de dispositivo, por ejemplo `http://192.168.1.64/onvif/device_service`.
 3. Introduce usuario y contraseña cuando la cámara los pida.
 4. Elige perfil, calidad y usa la cruceta PTZ, HOME, zoom, audio y pantalla completa.
+5. La cámara activa que está mostrando vídeo se resalta con un borde verde en la lista.
 
 Las cámaras se guardan en `~/.onvif-viewer/cameras.json` (sin contraseñas salvo que se marque
 «Recordar») y el registro del puente de vídeo en `~/.onvif-viewer/video.log`.
@@ -98,3 +102,5 @@ sha256sum -c SHA256SUMS-linux.txt
 - No requiere privilegios de root para ejecutarse.
 - En Wayland con escalado fraccional, el WebView puede verse algo borroso; es una limitación
   conocida de WebKitGTK.
+- El `.deb` declara `Conflicts`/`Replaces: onvif-viewer` para sustituir limpiamente la
+  versión anterior (0.1.0) si estaba instalada.

@@ -33,7 +33,8 @@ const CSS: &str = r#"
     .secondary { background: #27364c; }
     .secondary:hover { background: #344961; }
     .camera-list { list-style: none; margin: 12px 0 0; padding: 0; }
-    .camera-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .camera-row { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; padding: 2px; border: 2px solid transparent; border-radius: 9px; }
+    .camera-row.live { border-color: #2ecc71; box-shadow: 0 0 10px rgba(46, 204, 113, .45); }
     .camera-row .connect { flex: 1; text-align: left; background: #223046; margin: 0; overflow: hidden; text-overflow: ellipsis; }
     .camera-row .icon { width: 38px; margin: 0; text-align: center; background: #27364c; }
     .camera-row .danger { background: #7a2f3a; }
@@ -88,7 +89,7 @@ const CSS: &str = r#"
     }
 "#;
 
-const WINDOW_TITLE: &str = "ONVIF Viewer por dmlan";
+const WINDOW_TITLE: &str = "Onvif Visor por dmlan";
 
 /// Reproduce el PCM del endpoint `/audio/{id}` con la Web Audio API.
 ///
@@ -104,13 +105,22 @@ fn main() {
     #[cfg(feature = "desktop")]
     {
         use dioxus::desktop::{Config, WindowBuilder};
+        let mut config = Config::new()
+            .with_window(WindowBuilder::new().with_title(WINDOW_TITLE))
+            // Sin barra de menú nativa (File/Edit/Window...).
+            .with_menu(None);
+        // Icono de cámara de seguridad: RGBA en bruto generado por
+        // `scripts/generate-icon.py`. Se usa `from_rgba` para no enlazar el
+        // decodificador de imágenes (ahorra ~1 MB en el ejecutable).
+        if let Ok(icon) = dioxus::desktop::tao::window::Icon::from_rgba(
+            include_bytes!("../../../assets/icon-128.rgba").to_vec(),
+            128,
+            128,
+        ) {
+            config = config.with_icon(icon);
+        }
         dioxus::LaunchBuilder::desktop()
-            .with_cfg(
-                Config::new()
-                    .with_window(WindowBuilder::new().with_title(WINDOW_TITLE))
-                    // Sin barra de menú nativa (File/Edit/Window...).
-                    .with_menu(None),
-            )
+            .with_cfg(config)
             .launch(app);
     }
 
@@ -306,11 +316,15 @@ fn app() -> Element {
                         }
                         ul { class: "camera-list",
                             {cameras().into_iter().map(|camera| {
+                                // Verde solo si es la cámara activa y su stream está entregando fotogramas.
+                                let is_live = active().as_ref().is_some_and(|current| current.id == camera.id)
+                                    && stats().as_ref().is_some_and(|value| value.fps > 0.0 && value.error.is_none())
+                                    && stream_error().is_empty();
                                 let cam_connect = camera.clone();
                                 let cam_edit = camera.clone();
                                 let cam_delete_id = camera.id.clone();
                                 rsx! {
-                                    li { class: "camera-row",
+                                    li { class: if is_live { "camera-row live" } else { "camera-row" },
                                         button {
                                             class: "connect",
                                             onclick: move |_| {

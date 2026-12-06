@@ -5,11 +5,11 @@
 #   ./scripts/package-linux.sh /ruta/a/target/release/onvif-viewer [version] [salida]
 #
 # Ejemplo:
-#   ./scripts/package-linux.sh ~/onvif-visor-build/target/release/onvif-viewer 0.1.0 entregables
+#   ./scripts/package-linux.sh ~/onvif-visor-build/target/release/onvif-viewer 0.1.1 entregables
 set -euo pipefail
 
 BIN=${1:-}
-VERSION=${2:-0.1.0}
+VERSION=${2:-0.1.1}
 OUT=${3:-entregables}
 
 if [ -z "$BIN" ] || [ ! -x "$BIN" ]; then
@@ -25,9 +25,10 @@ case "$ARCH" in
     *) DEB_ARCH=$ARCH ;;
 esac
 
-DESKTOP="$ROOT/packaging/linux/onvif-viewer.desktop"
+DESKTOP="$ROOT/packaging/linux/onvif-visor.desktop"
 LEEME="$ROOT/entregables/LEEME-linux.md"
-for f in "$DESKTOP" "$LEEME"; do
+ICON_ROOT="$ROOT/assets"
+for f in "$DESKTOP" "$LEEME" "$ICON_ROOT/icon-64.png" "$ICON_ROOT/icon-128.png" "$ICON_ROOT/icon-256.png"; do
     [ -f "$f" ] || { echo "Falta $f" >&2; exit 2; }
 done
 
@@ -36,15 +37,18 @@ OUT=$(cd "$OUT" && pwd)
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
-PKG="onvif-viewer-linux-$ARCH"
+PKG="onvif-visor-linux-$ARCH"
 TARBALL="$OUT/$PKG.tar.gz"
-DEB="$OUT/onvif-viewer_${VERSION}_${DEB_ARCH}.deb"
+DEB="$OUT/onvif-visor_${VERSION}_${DEB_ARCH}.deb"
 
 # --- tar.gz ---------------------------------------------------------------
-mkdir -p "$STAGE/$PKG"
-install -m755 "$BIN" "$STAGE/$PKG/onvif-viewer"
-install -m644 "$DESKTOP" "$STAGE/$PKG/onvif-viewer.desktop"
+mkdir -p "$STAGE/$PKG/icons"
+install -m755 "$BIN" "$STAGE/$PKG/onvif-visor"
+install -m644 "$DESKTOP" "$STAGE/$PKG/onvif-visor.desktop"
 install -m644 "$LEEME" "$STAGE/$PKG/LEEME-linux.md"
+for size in 64 128 256; do
+    install -m644 "$ICON_ROOT/icon-$size.png" "$STAGE/$PKG/icons/onvif-visor-$size.png"
+done
 tar -C "$STAGE" -czf "$TARBALL" "$PKG"
 
 # --- .deb -----------------------------------------------------------------
@@ -52,15 +56,20 @@ DEBROOT="$STAGE/deb"
 mkdir -p "$DEBROOT/DEBIAN" \
          "$DEBROOT/usr/bin" \
          "$DEBROOT/usr/share/applications" \
-         "$DEBROOT/usr/share/doc/onvif-viewer"
+         "$DEBROOT/usr/share/doc/onvif-visor"
 
-install -m755 "$BIN" "$DEBROOT/usr/bin/onvif-viewer"
-install -m644 "$DESKTOP" "$DEBROOT/usr/share/applications/onvif-viewer.desktop"
-install -m644 "$LEEME" "$DEBROOT/usr/share/doc/onvif-viewer/LEEME-linux.md"
+install -m755 "$BIN" "$DEBROOT/usr/bin/onvif-visor"
+install -m644 "$DESKTOP" "$DEBROOT/usr/share/applications/onvif-visor.desktop"
+install -m644 "$LEEME" "$DEBROOT/usr/share/doc/onvif-visor/LEEME-linux.md"
+for size in 64 128 256; do
+    dir="$DEBROOT/usr/share/icons/hicolor/${size}x${size}/apps"
+    mkdir -p "$dir"
+    install -m644 "$ICON_ROOT/icon-$size.png" "$dir/onvif-visor.png"
+done
 
 INSTALLED_SIZE=$(du -sk "$DEBROOT" | cut -f1)
 cat > "$DEBROOT/DEBIAN/control" <<EOF
-Package: onvif-viewer
+Package: onvif-visor
 Version: $VERSION
 Section: video
 Priority: optional
@@ -69,7 +78,9 @@ Maintainer: publidmlan <publidmlan@gmail.com>
 Installed-Size: $INSTALLED_SIZE
 Depends: libc6 (>= 2.36), libgcc-s1, libgtk-3-0, libwebkit2gtk-4.1-0, libxdo3
 Recommends: ffmpeg
-Description: Visor de camaras IP ONVIF
+Conflicts: onvif-viewer
+Replaces: onvif-viewer
+Description: Onvif Visor - visor de camaras IP ONVIF
  Visor de camaras IP ONVIF escrito en Rust con Dioxus: video RTSP,
  PTZ, audio en tiempo real y pantalla completa.
 EOF
